@@ -23,9 +23,9 @@ def main():
     shutil.copy2(ROOT / '3D_Print_Quote_Calculator_Offline.html', OUT / 'PrintQuoteCalculator.html')
     for name in ['Print_Quote_Icon.svg', 'Print_Quote_Icon.ico', 'Print_Quote_Icon.png']:
         shutil.copy2(ROOT / "assets" / name, OUT / name)
-    notes = ['Added an About section in Settings with the installed app version.',
-             'Shows Resin, FDM and UV support without changing the main workspace.',
-             'This small update can be installed from version 1.6.0 using the built-in updater.']
+    notes = ['Ready for the repository\'s move to the TechSavageWorks organization: updates keep working after the move.',
+             'Calculator features, pricing and saved settings are unchanged.',
+             'Install this update from version 1.6.0 or 1.6.1 using the built-in updater.']
     manifest = {'schema': 1, 'app_id': 'PrintQuoteCalculator.WebView2', 'version': VERSION,
                 'url': f'https://github.com/TechSavage1989/Print-Quote-Calculator/releases/download/v{VERSION}/PrintQuoteCalculator.exe',
                 'size': exe.stat().st_size, 'sha256': hashlib.sha256(exe.read_bytes()).hexdigest(),

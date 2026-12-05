@@ -11,8 +11,15 @@ public static class PQCQualificationWindow {
  [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr hWnd);
 }
 '@
-$repo = 'https://github.com/TechSavage1989/Print-Quote-Calculator'
-$oldHash = 'df817ea7db6466c0f80a52760b242008a1277d55f5db7fcc4f7f50d64e104a37'
+# The repository may move from TechSavage1989 to the TechSavageWorks organization. Use the repository
+# this workflow runs in, but only if it is one of the two trusted owners of this exact repository.
+$trustedRepos = @('https://github.com/TechSavage1989/Print-Quote-Calculator', 'https://github.com/TechSavageWorks/Print-Quote-Calculator')
+$repo = 'https://github.com/' + $env:GITHUB_REPOSITORY
+if ($trustedRepos -cnotcontains $repo) { throw 'Qualification must run in the trusted Print Quote Calculator repository.' }
+# Previous published release that is upgraded through its own UI. After the organization move this must
+# be the org-move bridge release (1.6.2) or later; 1.6.1 and older reject the TechSavageWorks redirect.
+$oldVersion = '1.6.1'
+$oldHash = '0c1a6055344d7dd68994f2f0a79272a3f7c8cbafefd423ca56ccb313c428771e'
 $root = Join-Path $env:RUNNER_TEMP ('pqc-upgrade-' + [guid]::NewGuid().ToString('N'))
 $appFolder = Join-Path $root 'app'
 $null = New-Item $appFolder -ItemType Directory -Force
@@ -60,8 +67,8 @@ try {
     # Fresh runner, no user profile is deleted or rewritten. The actual old app creates its own settings.
     $manifest = Invoke-RestMethod "$repo/releases/latest/download/update.json"
     if ($manifest.version -ne $ExpectedVersion -or $manifest.app_id -ne 'PrintQuoteCalculator.WebView2') { throw 'Published feed version or identity mismatch.' }
-    if ($manifest.url -ne "$repo/releases/download/v$ExpectedVersion/PrintQuoteCalculator.exe") { throw 'Untrusted release asset URL.' }
-    Invoke-WebRequest "$repo/releases/download/v1.6.0/PrintQuoteCalculator.exe" -OutFile $exe -UseBasicParsing
+    if (@($trustedRepos | ForEach-Object { "$_/releases/download/v$ExpectedVersion/PrintQuoteCalculator.exe" }) -cnotcontains $manifest.url) { throw 'Untrusted release asset URL.' }
+    Invoke-WebRequest "$repo/releases/download/v$oldVersion/PrintQuoteCalculator.exe" -OutFile $exe -UseBasicParsing
     if ((Get-FileHash $exe -Algorithm SHA256).Hash.ToLowerInvariant() -ne $oldHash) { throw 'Previous released EXE digest mismatch.' }
     Write-Output ('Portable target drive: ' + [IO.Path]::GetPathRoot($exe) + '; per-user update drive: ' + [IO.Path]::GetPathRoot($updateRoot))
     $old = Start-Process $exe -PassThru
@@ -78,8 +85,8 @@ try {
     Start-Sleep -Milliseconds 500
     $beforeTheme = (WaitControl $old 'Button' '(Switch to (dark|light) mode|^(Dark|Light) mode$)').Current.Name
     $beforeBounds = (RootElement $old).Current.BoundingRectangle
-    # This is the released 1.6.0 app's own Download action, using its own WinHTTP and validation code.
-    Write-Output 'Entered and saved an actual project name and theme in released 1.6.0.'
+    # This is the released previous app's own Download action, using its own WinHTTP and validation code.
+    Write-Output "Entered and saved an actual project name and theme in released $oldVersion."
     InvokeControl (WaitControl $old 'Button' '^Download$' 90)
     Write-Output 'Invoked the old app Download action.'
     $install = WaitControl $old 'Button' '^Install and restart$' 120
@@ -136,7 +143,7 @@ try {
     } while ([DateTime]::UtcNow -lt $until)
     if ($transactions.Count -ne 0) { throw 'Update helper transaction was not cleaned after the healthy restart.' }
     if (@(Get-ChildItem $appFolder -File).Count -ne 1) { throw 'The portable app folder contains updater leftovers.' }
-    Write-Output "PASS: actual published 1.6.0 -> $ExpectedVersion UI Download, digest/PE validation, explicit Install and restart, visible responsive new About UI, project/theme/window preservation, stable launch path, one rollback backup and helper cleanup."
+    Write-Output "PASS: actual published $oldVersion -> $ExpectedVersion UI Download, digest/PE validation, explicit Install and restart, visible responsive new About UI, project/theme/window preservation, stable launch path, one rollback backup and helper cleanup."
 } catch {
     Write-Output $_.ScriptStackTrace
     throw

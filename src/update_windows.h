@@ -59,7 +59,7 @@ public:
  void cancel(){canceled=true;std::lock_guard<std::mutex>g(lock);if(active){WinHttpCloseHandle(active);active=nullptr;}}
  HttpResult get(std::string url,const std::string&etag,const fs::path&output,uint64_t limit,std::function<void(int)>progress={}){
   struct Internet{HINTERNET h=nullptr;~Internet(){if(h)WinHttpCloseHandle(h);}}session,connection;
-  session.h=WinHttpOpen(L"PrintQuoteCalculator/1.6.1",WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY,WINHTTP_NO_PROXY_NAME,WINHTTP_NO_PROXY_BYPASS,0);if(!session.h)throw std::runtime_error("Update check could not start.");WinHttpSetTimeouts(session.h,4000,4000,4000,4000);
+  session.h=WinHttpOpen(L"PrintQuoteCalculator/1.6.2",WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY,WINHTTP_NO_PROXY_NAME,WINHTTP_NO_PROXY_BYPASS,0);if(!session.h)throw std::runtime_error("Update check could not start.");WinHttpSetTimeouts(session.h,4000,4000,4000,4000);
   const auto deadline=GetTickCount64()+(output.empty()?25000:180000);
   for(int redirects=0;redirects<5;redirects++){
    if(canceled)throw std::runtime_error("Update operation canceled.");
@@ -67,7 +67,7 @@ public:
    if(!WinHttpCrackUrl(uri.c_str(),0,0,&u)||u.nScheme!=INTERNET_SCHEME_HTTPS||u.nPort!=443||u.dwUserNameLength||u.dwPasswordLength)throw std::runtime_error("Update URL must use trusted HTTPS.");
    std::wstring host(u.lpszHostName,u.dwHostNameLength),path(u.lpszUrlPath,u.dwUrlPathLength),extra(u.lpszExtraInfo,u.dwExtraInfoLength);
    if(host!=L"github.com"&&host!=L"release-assets.githubusercontent.com")throw std::runtime_error("Update redirect left the allowed hosts.");
-   if(host==L"github.com"&&url!=Feed&&!std::regex_match(url,std::regex("https://github\\.com/TechSavage1989/Print-Quote-Calculator/releases/download/v[0-9]+\\.[0-9]+\\.[0-9]+/(update\\.json|PrintQuoteCalculator\\.exe)")))throw std::runtime_error("Update URL left the repository asset allowlist.");
+   if(host==L"github.com"&&!trustedGithubUrl(url))throw std::runtime_error("Update URL left the repository asset allowlist.");
    if(host==L"release-assets.githubusercontent.com"&&path.rfind(L"/github-production-release-asset/",0)!=0)throw std::runtime_error("Invalid GitHub release asset path.");
    if(connection.h){WinHttpCloseHandle(connection.h);connection.h=nullptr;}connection.h=WinHttpConnect(session.h,host.c_str(),443,0);if(!connection.h)throw std::runtime_error("Cannot connect to the update service.");
    HINTERNET request=WinHttpOpenRequest(connection.h,L"GET",(path+extra).c_str(),nullptr,WINHTTP_NO_REFERER,WINHTTP_DEFAULT_ACCEPT_TYPES,WINHTTP_FLAG_SECURE);if(!request)throw std::runtime_error("Could not create update request.");

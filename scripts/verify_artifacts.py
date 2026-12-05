@@ -11,7 +11,10 @@ offset = struct.unpack_from('<I', exe, 0x3c)[0]
 assert exe[offset:offset+4] == b'PE\0\0'
 assert struct.unpack_from('<H', exe, offset+4)[0] == 0x8664
 assert struct.unpack_from('<H', exe, offset+24)[0] == 0x20b
-assert m['url'] == f"https://github.com/TechSavage1989/Print-Quote-Calculator/releases/download/v{m['version']}/PrintQuoteCalculator.exe"
+# Either trusted owner of this exact repository (organization-move bridge); manifests are still written for TechSavage1989.
+TRUSTED_REPOS = ('https://github.com/TechSavage1989/Print-Quote-Calculator', 'https://github.com/TechSavageWorks/Print-Quote-Calculator')
+assert m['url'] in {f"{r}/releases/download/v{m['version']}/PrintQuoteCalculator.exe" for r in TRUSTED_REPOS}
+assert m['release_url'] in {f"{r}/releases/tag/v{m['version']}" for r in TRUSTED_REPOS}
 for line in (root / 'SHA256SUMS.txt').read_text(encoding="utf-8").splitlines():
     digest, name = line.split('  ', 1)
     assert '/' not in name and '\\' not in name
