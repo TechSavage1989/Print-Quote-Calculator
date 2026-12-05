@@ -16,7 +16,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - name: Test actual published 1.6.0 to latest upgrade through the app UI
+      - name: Test actual published 1.6.1 to latest upgrade through the app UI
         shell: powershell
         run: |
           $version = (Get-Content package.json -Raw | ConvertFrom-Json).version

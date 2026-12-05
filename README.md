@@ -105,6 +105,7 @@ The EXE is **not publisher signed**. Release checksums verify content against th
 On desktop, open **Settings → About Print Quote Calculator → Check for updates**. Choose **Download** when an update is available, save your work, then **Install and restart**. Background checks are automatic; **downloads and restarts always require your action**.
 
 - **Coming from 1.5.x?** Install the portable package manually to get the updater.
+- **Repository move:** version 1.6.2 and later keep updating if this repository moves to the TechSavageWorks organization. Update 1.6.0 or 1.6.1 in the app before the move; afterwards those older versions need a manual download.
 - **Back up or transfer:** use **Settings → Settings transfer → Export settings** for rates, project inputs and your logo. Browser data belongs to that browser; use export/import to move it.
 - **Keep shortcuts working:** retain the EXE's folder and filename. The updater preserves custom names and does not rewrite shortcuts.
 - Calculator data lives in `%LOCALAPPDATA%\PrintQuoteCalculatorWebView2\UserData`; window position lives in `%APPDATA%\PrintQuoteCalculatorWebView2\window.json`. Moving the EXE on the same computer does not reset those settings.

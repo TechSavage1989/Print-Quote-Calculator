@@ -9,6 +9,8 @@ Current released baseline is v1.6.1, source 1e84f4dda2049942a7961b34d36b9bf77895
 
 Use native HWND timers and WinHTTP workers for update scheduling/networking. Never add browser polling, auto-download, auto-install, or silent restart. Preserve the exact current executable path for later updates, including custom filenames; do not rewrite user shortcuts.
 
+Organization move: this repository may be transferred from TechSavage1989 to the TechSavageWorks organization. From 1.6.2 the updater, verify_artifacts.py and the qualification harness accept exactly these two owners of this repository; keep both until no supported version depends on the old owner, and never widen the allowlist beyond them. After the move, the qualification baseline must be 1.6.2 or later.
+
 Updates must validate the bounded HTTPS manifest, repository asset path, SHA-256, PE architecture, OriginalFilename, product identity and numeric version before launch. Hashes provide integrity against the repository feed, not publisher signing. Never unpack update archives; the update payload is one explicitly named EXE.
 
 Settings and runtime files belong in existing per-user app storage. Keep one rollback file, and clean only owned transaction files after health confirmation and helper exit. Do not delete user-created files or old version downloads.
